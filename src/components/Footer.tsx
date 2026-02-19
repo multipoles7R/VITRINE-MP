@@ -10,11 +10,11 @@ const Footer = () => {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4 md:gap-12 mb-10">
           <div>
             <Image
-              src="/LOGO%20WHITE.jpeg"
+              src="/logo-multipoles.svg"
               alt="Multi-Pôles"
               width={220}
               height={80}
-              className="mb-4 h-16 w-auto object-contain"
+              className="mb-4 h-14 w-auto object-contain brightness-0 invert"
               priority
             />
             <p className="text-sm leading-relaxed text-[#000B58]/75 mb-6 max-w-md">

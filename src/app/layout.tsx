@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
-import Header from "../components/Header";
-import Footer from "../components/Footer";
+import SiteShell from "../components/SiteShell";
 import { StructuredData } from "../components/StructuredData";
 import { defaultMetadata, organizationSchema } from "../lib/seo";
 
@@ -22,6 +21,11 @@ const redHatMono = Red_Hat_Mono({
 
 export const metadata: Metadata = defaultMetadata;
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -33,11 +37,7 @@ export default function RootLayout({
         <StructuredData data={organizationSchema} />
       </head>
       <body className={`${figtree.variable} ${redHatMono.variable} antialiased`}>
-        <Header />
-        <main className="min-h-screen pt-44 md:pt-56 scroll-mt-44 md:scroll-mt-56">
-          {children}
-        </main>
-        <Footer />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

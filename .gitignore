@@ -40,3 +40,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Large media libraries (stored separately, deployed via SCP to VPS)
+/public/image/media-pack/
+/public/image/media-comptoir/
+/public/image/media-sol/
+/public/image/media-cosmetique/
+/public/image/media-kraft/
+/public/image/media-pharma/
+
+# Build artifacts and archives
+/SiteMP_V0/
+/backups/

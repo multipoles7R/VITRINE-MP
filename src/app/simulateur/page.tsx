@@ -347,11 +347,12 @@ export default function Simulateur() {
               transition={{ duration: 0.45 }}
               className="space-y-4 max-w-2xl"
             >
-              <h1 className="text-xl md:text-2xl uppercase tracking-[0.35em] text-[#000B58]">
-                Simulateur 3D
+              <p className="text-xs uppercase tracking-[0.4em] text-[#000B58]/60">LABORATOIRE PLV</p>
+              <h1 className="text-3xl md:text-4xl uppercase tracking-[0.35em] text-[#000B58]">
+                Simulateur PLV & Packaging
               </h1>
               <p className="text-base md:text-lg leading-relaxed text-[#000B58]/70">
-                Visualisez et personnalisez vos solutions PLV en temps réel grâce à notre outil 3D interactif.
+                Créez et visualisez des dispositifs PLV ou packaging réels : structure, matériaux, finitions, éclairage et impressions. Ce studio 3D reproduit les codes d’un corner de vente ou d’un atelier packaging.
               </p>
             </motion.div>
           </div>

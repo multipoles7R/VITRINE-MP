@@ -3,39 +3,11 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-
-const SOLUTIONS = [
-  {
-    title: 'PLV sur mesure',
-    description:
-      "Conception, prototypage et fabrication de dispositifs PLV qui épousent parfaitement votre univers de marque. Nos bureaux d'études internalisés garantissent un accompagnement complet, du volume maquette aux séries finales.",
-    badge: 'PLV',
-    image: '/images/solutions/plv.jpg',
-  },
-  {
-    title: 'Packaging premium',
-    description:
-      'Étuis, coffrets, calages et habillages pensés pour sublimer vos produits. Nous combinons savoir-faire artisanal et procédés industriels pour des packagings durables, élégants et performants.',
-    badge: 'Packaging',
-    image: '/images/solutions/packaging.jpg',
-  },
-  {
-    title: 'Impression et finition',
-    description:
-      'Offset, numérique, sérigraphie… Nos ateliers délivrent des impressions haute fidélité et des finitions spéciales (dorure, gaufrage, vernis sélectif) qui renforcent l’impact de vos supports.',
-    badge: 'Impression',
-    image: '/images/solutions/impression.jpg',
-  },
-  {
-    title: 'Expériences digitales',
-    description:
-      'Bornes interactives, vitrines connectées, contenus immersifs… Nous imaginons des dispositifs digitaux qui prolongent l’expérience shopper et favorisent l’engagement.',
-    badge: 'Digital',
-    image: '/images/solutions/digital.jpg',
-  },
-];
+import { useSiteContent } from '@/hooks/use-site-content';
 
 export default function Solutions() {
+  const { solutionsContent, solutionsItems } = useSiteContent();
+
   return (
     <div className="min-h-screen bg-white">
       <section className="pt-1 pb-12">
@@ -48,10 +20,10 @@ export default function Solutions() {
               className="space-y-4 max-w-2xl"
             >
               <h1 className="text-xl md:text-2xl uppercase tracking-[0.35em] text-[#000B58]">
-                Solutions PLV & Packaging
+                {solutionsContent.heading}
               </h1>
               <p className="text-base md:text-lg leading-relaxed text-[#000B58]/70">
-                Cette page est en cours de mise à jour. Les contenus détaillés vous seront présentés prochainement.
+                {solutionsContent.intro}
               </p>
             </motion.div>
           </div>
@@ -60,7 +32,7 @@ export default function Solutions() {
 
       <section className="pt-12 pb-20">
         <div className="container mx-auto px-4 space-y-20">
-          {SOLUTIONS.map((solution, index) => (
+          {solutionsItems.map((solution, index) => (
             <motion.article
               key={solution.title}
               initial={{ opacity: 0, y: 24 }}
@@ -87,6 +59,7 @@ export default function Solutions() {
                     className="h-full w-full object-cover"
                     sizes="(min-width: 1280px) 55vw, (min-width: 768px) 70vw, 100vw"
                     priority={index === 0}
+                    style={{ transform: `scale(${(solution as any).imageScale ?? 1})` }}
                   />
                   <span className="pointer-events-none absolute inset-0 rounded-lg border border-white/40" aria-hidden="true" />
                 </div>
@@ -138,10 +111,10 @@ export default function Solutions() {
             className="mx-auto max-w-3xl space-y-6"
           >
             <h2 className="text-3xl md:text-4xl font-semibold" style={{ color: '#FFFFFF' }}>
-              Prêt à concrétiser votre projet ?
+              {solutionsContent.ctaTitle}
             </h2>
             <p className="text-base md:text-lg leading-relaxed" style={{ color: 'rgba(255,255,255,0.75)' }}>
-              Contactez-nous dès aujourd'hui pour discuter de votre projet et obtenir une proposition personnalisée par nos équipes.
+              {solutionsContent.ctaDescription}
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-2">
               <Link

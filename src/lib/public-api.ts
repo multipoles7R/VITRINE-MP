@@ -82,27 +82,52 @@ class PublicApiClient {
           ...options?.headers,
         },
       });
-
-      const data = await response.json();
+      const rawBody = await response.text();
+      let data: unknown = null;
+      if (rawBody) {
+        try {
+          data = JSON.parse(rawBody);
+        } catch {
+          data = null;
+        }
+      }
 
       if (!response.ok) {
         return {
           success: false,
-          message: data.message || 'Une erreur est survenue',
-          errors: data.errors,
+          message:
+            typeof data === 'object' &&
+            data !== null &&
+            'message' in data &&
+            typeof (data as { message?: unknown }).message === 'string'
+              ? (data as { message: string }).message
+              : `Erreur API (${response.status})`,
+          errors:
+            typeof data === 'object' &&
+            data !== null &&
+            'errors' in data
+              ? (data as { errors?: Record<string, string[]> }).errors
+              : undefined,
+        };
+      }
+
+      if (data === null && rawBody) {
+        return {
+          success: false,
+          message: 'Réponse API invalide (JSON attendu)',
         };
       }
 
       return {
         success: true,
         message: 'Success',
-        data,
+        data: data as T,
       };
-    } catch (error) {
-      console.error('API Error:', error);
+    } catch {
+      // Silent fail when API backend is not available
       return {
         success: false,
-        message: 'Erreur de connexion au serveur',
+        message: 'API non disponible',
       };
     }
   }

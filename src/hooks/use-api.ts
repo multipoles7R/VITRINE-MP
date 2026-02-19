@@ -84,7 +84,7 @@ export function useBlogPost(slug: string, locale?: string): UseApiState<BlogPost
 // Hook for realisations
 export function useRealisations(locale?: string): UseApiState<Realisation[]> {
   const [data, setData] = useState<Realisation[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchData = async () => {
@@ -92,15 +92,15 @@ export function useRealisations(locale?: string): UseApiState<Realisation[]> {
       setLoading(true);
       setError(null);
       const response = await publicApi.getRealisations(locale);
-      
+
       if (response.success && response.data) {
         setData(response.data);
       } else {
-        setError(response.message);
+        // Silent fail — fallback data is used in the UI
+        setLoading(false);
       }
-    } catch (err) {
-      setError('Erreur lors du chargement des réalisations');
-    } finally {
+    } catch {
+      // API not available — use fallback data silently
       setLoading(false);
     }
   };
@@ -179,7 +179,7 @@ export function useCarousel(locale?: string): UseApiState<CarouselSlide[]> {
 // Hook for solutions
 export function useSolutions(locale?: string): UseApiState<Solution[]> {
   const [data, setData] = useState<Solution[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchData = async () => {
@@ -187,15 +187,15 @@ export function useSolutions(locale?: string): UseApiState<Solution[]> {
       setLoading(true);
       setError(null);
       const response = await publicApi.getSolutions(locale);
-      
+
       if (response.success && response.data) {
         setData(response.data);
       } else {
-        setError(response.message);
+        // Silent fail — fallback data is used in the UI
+        setLoading(false);
       }
-    } catch (err) {
-      setError('Erreur lors du chargement des solutions');
-    } finally {
+    } catch {
+      // API not available — use fallback data silently
       setLoading(false);
     }
   };

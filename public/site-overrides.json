@@ -1,0 +1,26 @@
+{
+  "hero": {
+    "titleLine1": "IMPRIMERIE PLV & PACKAGING",
+    "titleLine2": "EXPERTISE PHARMACEUTIQUE & COSMETIQUE ",
+    "primaryCta": {
+      "label": "Nos réalisations",
+      "href": "/realisations"
+    },
+    "description": "Multi-Pôles conçoit, prototypise et industrialise vos dispositifs PLV, packagings et imprimés — du blanc de maquette à la petite et moyenne série. Retail, pharmacie, offset & numérique  4.0"
+  },
+  "serviceTiles": [
+    {
+      "imageScale": 1.5
+    },
+    {
+      "imageScale": 1.1
+    }
+  ],
+  "carouselScales": [
+    null,
+    null,
+    null,
+    null,
+    0.85
+  ]
+}

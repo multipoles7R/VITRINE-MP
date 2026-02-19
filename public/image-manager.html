@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Multipoles — Gestionnaire d'images</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #000B58; }
+  .header { background: #000B58; color: white; padding: 16px 24px; position: sticky; top: 0; z-index: 100; }
+  .header h1 { font-size: 18px; font-weight: 600; }
+  .header .stats { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 24px; background: #fff; border-bottom: 1px solid #e5e5e5; position: sticky; top: 56px; z-index: 100; align-items: center; }
+  .filter-btn { padding: 6px 12px; border-radius: 6px; border: 2px solid #ddd; background: white; color: #333; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .filter-btn:hover { border-color: #000B58; }
+  .filter-btn.active { background: #000B58; color: white; border-color: #000B58; }
+  .filter-btn .count { font-weight: 400; opacity: 0.7; margin-left: 4px; }
+  .zones { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 24px; background: white; border-bottom: 1px solid #e5e5e5; position: sticky; top: 100px; z-index: 99; }
+  .zone-btn { padding: 8px 16px; border-radius: 8px; border: 2px solid #000B58; background: white; color: #000B58; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; position: relative; }
+  .zone-btn:hover { background: #000B58; color: white; }
+  .zone-btn.active { background: #FFD700; color: #000B58; border-color: #FFD700; }
+  .zone-btn .badge { position: absolute; top: -8px; right: -8px; background: #000B58; color: white; font-size: 10px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .actions { padding: 10px 24px; background: white; border-bottom: 1px solid #e5e5e5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .actions button { padding: 6px 14px; border-radius: 6px; border: 1px solid #ddd; background: white; cursor: pointer; font-size: 12px; }
+  .actions button:hover { background: #f0f0f0; }
+  .actions .assign-btn { background: #000B58; color: white; border: none; }
+  .actions .assign-btn:hover { background: #000B58cc; }
+  .actions .assign-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .info { font-size: 12px; color: #666; margin-left: auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; padding: 20px 24px; }
+  .card { position: relative; border-radius: 12px; overflow: hidden; background: white; border: 3px solid transparent; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .card.selected { border-color: #FFD700; }
+  .card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #eee; }
+  .card .check { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: #FFD700; display: none; align-items: center; justify-content: center; font-size: 14px; }
+  .card.selected .check { display: flex; }
+  .card .source-dot { position: absolute; top: 8px; left: 8px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid white; }
+  .card .tags { position: absolute; bottom: 24px; left: 0; right: 0; padding: 4px 6px; display: flex; flex-wrap: wrap; gap: 3px; }
+  .card .tag { font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: 600; color: white; }
+  .card .tag.carousel { background: #e74c3c; }
+  .card .tag.realisations { background: #3498db; }
+  .card .tag.solutions { background: #2ecc71; }
+  .card .tag.equipe { background: #9b59b6; }
+  .card .tag.blog { background: #e67e22; }
+  .card .tag.fond { background: #95a5a6; }
+  .export-panel { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 2px solid #000B58; padding: 16px 24px; z-index: 100; display: none; }
+  .export-panel.visible { display: block; }
+  .export-panel pre { background: #f5f5f5; padding: 12px; border-radius: 8px; font-size: 11px; max-height: 200px; overflow: auto; }
+  .fname { font-size: 9px; padding: 3px 6px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fafafa; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Multipoles — Gestionnaire d'images</h1>
+  <div class="stats" id="stats">Chargement...</div>
+</div>
+<div class="filters" id="filters"></div>
+<div class="zones" id="zones"></div>
+<div class="actions">
+  <button class="assign-btn" id="assignBtn" disabled onclick="assignSelected()">Assigner</button>
+  <button onclick="clearSelection()">Tout deselect.</button>
+  <button onclick="exportAssignments()">Exporter JSON</button>
+  <button onclick="selectAll()">Tout select.</button>
+  <span class="info" id="info">0 images</span>
+</div>
+<div class="grid" id="grid"></div>
+<div class="export-panel" id="exportPanel">
+  <h3 style="margin-bottom:8px">Assignations</h3>
+  <pre id="exportContent"></pre>
+  <button onclick="document.getElementById('exportPanel').classList.remove('visible')" style="margin-top:8px">Fermer</button>
+  <button onclick="copyExport()" style="margin-top:8px;margin-left:8px;background:#000B58;color:white;border:none;padding:6px 14px;border-radius:6px;cursor:pointer">Copier</button>
+</div>
+<script>
+const ZONES = [
+  { id: 'carousel', label: 'Carousel Hero', color: '#e74c3c' },
+  { id: 'realisations', label: 'Realisations', color: '#3498db' },
+  { id: 'solutions', label: 'Solutions', color: '#2ecc71' },
+  { id: 'equipe', label: 'Equipe', color: '#9b59b6' },
+  { id: 'blog', label: 'Blog', color: '#e67e22' },
+  { id: 'fond', label: 'Fond / Deco', color: '#95a5a6' },
+];
+
+const SOURCE_COLORS = {
+  'downloads': '#2ecc71',
+  'dropbox-selection': '#3498db',
+};
+
+let activeZone = null;
+let activeSource = 'all'; // 'all' or source id
+let selected = new Set();
+let assignments = {}; // { filename: [zoneId, ...] }
+let allImages = []; // raw from API
+let filteredImages = []; // after source filter
+let apiSources = [];
+
+// Init zone buttons
+const zonesEl = document.getElementById('zones');
+ZONES.forEach(z => {
+  const btn = document.createElement('button');
+  btn.className = 'zone-btn';
+  btn.dataset.zone = z.id;
+  btn.innerHTML = `${z.label}<span class="badge" style="display:none">0</span>`;
+  btn.onclick = () => {
+    document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
+    if (activeZone === z.id) { activeZone = null; }
+    else { activeZone = z.id; btn.classList.add('active'); }
+    updateUI();
+  };
+  zonesEl.appendChild(btn);
+});
+
+async function loadImages() {
+  const resp = await fetch('/api/images');
+  const data = await resp.json();
+  allImages = data.images || [];
+  apiSources = data.sources || [];
+
+  document.getElementById('stats').textContent =
+    `${data.total} images depuis ${apiSources.length} source${apiSources.length > 1 ? 's' : ''}`;
+
+  renderFilters();
+  applyFilter();
+}
+
+function renderFilters() {
+  const el = document.getElementById('filters');
+  el.innerHTML = '';
+
+  // "All" button
+  const allBtn = document.createElement('button');
+  allBtn.className = 'filter-btn' + (activeSource === 'all' ? ' active' : '');
+  allBtn.innerHTML = `Toutes<span class="count">(${allImages.length})</span>`;
+  allBtn.onclick = () => { activeSource = 'all'; applyFilter(); };
+  el.appendChild(allBtn);
+
+  // Per-source buttons
+  apiSources.forEach(s => {
+    const count = allImages.filter(img => img.source === s.id).length;
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (activeSource === s.id ? ' active' : '');
+    btn.style.borderLeftColor = SOURCE_COLORS[s.id] || '#999';
+    btn.style.borderLeftWidth = '4px';
+    btn.innerHTML = `${s.label}<span class="count">(${count})</span>`;
+    btn.onclick = () => { activeSource = s.id; applyFilter(); };
+    el.appendChild(btn);
+  });
+}
+
+function applyFilter() {
+  selected.clear();
+  filteredImages = activeSource === 'all'
+    ? allImages
+    : allImages.filter(img => img.source === activeSource);
+  renderFilters();
+  renderGrid();
+  updateUI();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  filteredImages.forEach((img, i) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (selected.has(i) ? ' selected' : '');
+    const fname = img.filename;
+    const shortName = fname.replace('Gemini_Generated_Image_', '').replace(/\.(png|jpg|jpeg|webp)$/i, '');
+    const assignedZones = assignments[fname] || [];
+    const dotColor = SOURCE_COLORS[img.source] || '#999';
+
+    card.innerHTML = `
+      <img src="${img.url}" loading="lazy" alt="${fname}">
+      <div class="check">&#10003;</div>
+      <div class="source-dot" style="background:${dotColor}" title="${img.source}"></div>
+      <div class="tags">${assignedZones.map(z => `<span class="tag ${z}">${ZONES.find(x=>x.id===z)?.label||z}</span>`).join('')}</div>
+      <div class="fname" title="${fname}">${shortName}</div>
+    `;
+    card.onclick = () => {
+      if (selected.has(i)) selected.delete(i); else selected.add(i);
+      card.classList.toggle('selected');
+      updateUI();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function updateUI() {
+  const zoneLabel = activeZone ? ZONES.find(z => z.id === activeZone)?.label : '';
+  document.getElementById('info').textContent =
+    `${selected.size} sel. / ${filteredImages.length} images` +
+    (zoneLabel ? ` → ${zoneLabel}` : '');
+  document.getElementById('assignBtn').disabled = !activeZone || selected.size === 0;
+
+  ZONES.forEach(z => {
+    const count = Object.values(assignments).flat().filter(x => x === z.id).length;
+    const badge = document.querySelector(`[data-zone="${z.id}"] .badge`);
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'flex' : 'none';
+  });
+}
+
+function assignSelected() {
+  if (!activeZone) return;
+  selected.forEach(i => {
+    const fname = filteredImages[i].filename;
+    if (!assignments[fname]) assignments[fname] = [];
+    if (!assignments[fname].includes(activeZone)) assignments[fname].push(activeZone);
+  });
+  selected.clear();
+  renderGrid();
+  updateUI();
+}
+
+function clearSelection() {
+  selected.clear();
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+  updateUI();
+}
+
+function selectAll() {
+  filteredImages.forEach((_, i) => selected.add(i));
+  document.querySelectorAll('.card').forEach(c => c.classList.add('selected'));
+  updateUI();
+}
+
+function exportAssignments() {
+  const grouped = {};
+  ZONES.forEach(z => { grouped[z.label] = []; });
+  Object.entries(assignments).forEach(([file, zones]) => {
+    zones.forEach(z => {
+      const label = ZONES.find(x => x.id === z)?.label || z;
+      grouped[label].push(file);
+    });
+  });
+  // Remove empty zones
+  Object.keys(grouped).forEach(k => { if (grouped[k].length === 0) delete grouped[k]; });
+  document.getElementById('exportContent').textContent = JSON.stringify(grouped, null, 2);
+  document.getElementById('exportPanel').classList.add('visible');
+}
+
+function copyExport() {
+  navigator.clipboard.writeText(document.getElementById('exportContent').textContent);
+}
+
+loadImages();
+</script>
+</body>
+</html>

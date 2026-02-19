@@ -31,7 +31,7 @@ export function RealisationCard({ realisation, index = 0, onClick }: Realisation
               src={displayImage}
               alt={realisation.title}
               fill
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-gray-200">

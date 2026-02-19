@@ -8,24 +8,23 @@ import { ArrowUpRight } from 'lucide-react';
 import { useRealisations } from '@/hooks/use-api';
 import { RealisationCard } from '@/components/RealisationCard';
 import type { Realisation } from '@/types/api';
+import { fallbackRealisations } from '@/content/site-content';
 
 export default function RealisationsPage() {
   const { data: realisations, loading, error } = useRealisations('fr');
   const [selectedRealisation, setSelectedRealisation] = useState<Realisation | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // Filter published realisations and sort by year
+  const useFallback = !realisations || realisations.length === 0;
   const publishedRealisations = realisations
-    ? realisations.filter(r => r.isPublished).sort((a, b) => b.year - a.year)
-    : [];
-
-  // Get unique categories
-  const categories = ['all', ...Array.from(new Set(publishedRealisations.map(r => r.category)))];
-
-  // Filter by selected category
+    ? realisations.filter(r => r.isPublished)
+    : fallbackRealisations;
+  const baseRealisations = (publishedRealisations?.length ?? 0) > 0 ? publishedRealisations : fallbackRealisations;
+  const sortedRealisations = [...baseRealisations].sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  const categories = ['all', ...Array.from(new Set(sortedRealisations.map(r => r.category ?? 'Autre')))];
   const filteredRealisations = selectedCategory === 'all'
-    ? publishedRealisations
-    : publishedRealisations.filter(r => r.category === selectedCategory);
+    ? sortedRealisations
+    : sortedRealisations.filter(r => r.category === selectedCategory);
 
   return (
     <div className="min-h-screen">
@@ -43,6 +42,11 @@ export default function RealisationsPage() {
                 <h1 className="text-xl md:text-2xl uppercase tracking-[0.35em] text-[#000B58]">
                   Explorez nos réalisations
                 </h1>
+                {useFallback && (
+                  <p className="text-sm uppercase tracking-[0.3em] text-[#000B58]/50">
+                    Contenu local mis en valeur avec vos assets Multi-Pôles (pas d’API disponible).
+                  </p>
+                )}
                 <p className="text-base md:text-lg leading-relaxed text-[#000B58]/70">
                   Découvrez comment nous sublimons les marques cosmétique et pharma avec des dispositifs PLV impactants.
                 </p>
